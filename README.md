@@ -49,6 +49,29 @@ python .\src\predict.py --model .\models\perceptron.npz --data .\data\test.csv -
 ```
 This prints accuracy (if labels are present) and writes a CSV with an extra `pred` column.
 
+## Train with your own CSVs and save a model
+
+Use your own CSV files in the same format (`x1,x2,label`) and point the trainer at them. The last column must be integer labels 0/1.
+
+```powershell
+python .\src\train.py --train .\data\train.csv --test .\data\test.csv --lr 0.1 --epochs 25 --out-model .\models\perceptron.npz
+```
+
+This will:
+
+- Load features from all columns except the last and labels from the last column
+- Train the perceptron for the specified epochs and learning rate
+- Report accuracy on train/test (if provided)
+- Save the trained model to `.\models\perceptron.npz`
+
+Later, load the saved model and run predictions:
+
+```powershell
+python .\src\predict.py --model .\models\perceptron.npz --data .\data\test.csv --out .\data\test_with_preds.csv
+```
+
+Tip: If your CSV has only features (no label column), `predict.py` still works (it will skip accuracy and only output predictions).
+
 ## Human-meaningful dataset: exam pass prediction
 
 This project also includes a human-meaningful dataset where:
