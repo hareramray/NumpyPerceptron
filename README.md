@@ -123,24 +123,31 @@ where $\eta$ is the learning rate. This nudges the hyperplane so the misclassifi
 ### Training loop (flow)
 
 ```mermaid
-flowchart TD
-	A[Start epoch] --> B[Shuffle indices (optional)]
-	B --> C{For each sample i}
-	C -->|Compute| D[a = w·x_i + b]
-	D --> E{a >= 0?}
-	E -->|Yes| F[y_hat = +1]
-	E -->|No| G[y_hat = -1]
-	F --> H{y_hat == y_i?}
-	G --> H
-	H -->|Correct| I[No update]
-	H -->|Mistake| J[Update: w += η y_i x_i; b += η y_i]
-	I --> K{More samples?}
-	J --> K
-	K -->|Yes| C
-	K -->|No| L[Log mistakes for this epoch]
-	L --> M{More epochs?}
-	M -->|Yes| A
-	M -->|No| N[Trained model]
+graph TD
+	A[Start epoch]
+	B[Shuffle indices]
+	C[For each sample i]
+	D[Compute a = w*x + b]
+	E{a >= 0?}
+	F[y_hat = +1]
+	G[y_hat = -1]
+	H{y_hat == y_i?}
+	I[No update]
+	J[Update: w += eta*y_i*x_i; b += eta*y_i]
+	K{More samples?}
+	L[Log mistakes for epoch]
+	M{More epochs?}
+	N[Trained model]
+
+	A --> B --> C --> D --> E
+	E -- Yes --> F --> H
+	E -- No --> G --> H
+	H -- Correct --> I --> K
+	H -- Mistake --> J --> K
+	K -- Yes --> C
+	K -- No --> L --> M
+	M -- Yes --> A
+	M -- No --> N
 ```
 
 ### Practical details in this repo
