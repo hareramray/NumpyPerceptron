@@ -41,6 +41,9 @@ Optional args:
 - `--seed <int>` RNG seed (default 42)
 - `--no-shuffle` disable shuffling per epoch
 - `--out-model <path>` save the trained model (e.g., `models/perceptron.npz`)
+ - `--out-model <path>` save the trained model (e.g., `models/perceptron.npz`)
+ - `--plot-dir <path>` save a PNG decision-boundary plot per epoch (2D features only)
+ - `--plot-every <int>` save a plot every N epochs (default 1)
 
 4) Run predictions with a saved model:
 
@@ -48,6 +51,24 @@ Optional args:
 python .\src\predict.py --model .\models\perceptron.npz --data .\data\test.csv --out .\data\test_with_preds.csv
 ```
 This prints accuracy (if labels are present) and writes a CSV with an extra `pred` column.
+
+### Visualize the decision boundary during training
+
+Generate per-epoch plots (requires 2D features):
+
+```powershell
+python .\src\train.py --train .\data\train.csv --test .\data\test.csv --lr 0.1 --epochs 5 --plot-dir .\plots --plot-every 1
+```
+
+This writes PNGs like `epoch_000.png`, …, and `final.png` to the `plots/` folder, showing the data points and the current separating line.
+
+Create an animated GIF from the per-epoch PNGs:
+
+```powershell
+python .\scripts\make_gif.py --in-dir .\plots --pattern epoch_*.png --out .\plots\training.gif --fps 2.5
+```
+
+This produces `plots\training.gif` that animates the boundary evolving over epochs. Adjust `--fps` to speed up or slow down the animation.
 
 ## Train with your own CSVs and save a model
 
@@ -63,6 +84,18 @@ This will:
 - Train the perceptron for the specified epochs and learning rate
 - Report accuracy on train/test (if provided)
 - Save the trained model to `.\models\perceptron.npz`
+
+Also save per-epoch plots while training (2D features only):
+
+```powershell
+python .\src\train.py --train .\data\train.csv --test .\data\test.csv --lr 0.1 --epochs 25 --out-model .\models\perceptron.npz --plot-dir .\plots --plot-every 1
+```
+
+This writes PNGs like `epoch_000.png`, …, and `final.png` to `.\plots`. You can optionally create an animated GIF from those frames using:
+
+```powershell
+python .\scripts\make_gif.py --in-dir .\plots --pattern epoch_*.png --out .\plots\training.gif --fps 2.5
+```
 
 Later, load the saved model and run predictions:
 

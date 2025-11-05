@@ -84,3 +84,4 @@ logs/
 
 src/__pycache__/
 .venv/
+plots/epoch_*.png

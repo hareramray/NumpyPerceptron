@@ -1,5 +1,5 @@
 import numpy as np
-from typing import Optional
+from typing import Optional, Callable
 
 
 class Perceptron:
@@ -17,7 +17,7 @@ class Perceptron:
         self.w_: Optional[np.ndarray] = None  # weights including bias as last element
         self.errors_: list[int] = []
 
-    def fit(self, X: np.ndarray, y: np.ndarray):
+    def fit(self, X: np.ndarray, y: np.ndarray, epoch_callback: Optional[Callable[[int, object], None]] = None):
         X = np.asarray(X, dtype=float)
         y = np.asarray(y, dtype=int)
         y_bin = np.where(y > 0, 1, -1)
@@ -27,7 +27,7 @@ class Perceptron:
         self.w_ = np.zeros(n_features + 1, dtype=float)  # last element is bias
 
         self.errors_.clear()
-        for _ in range(self.n_epochs):
+        for epoch_idx in range(self.n_epochs):
             indices = np.arange(n_samples)
             if self.shuffle:
                 rng.shuffle(indices)
@@ -43,6 +43,12 @@ class Perceptron:
                     self.w_[-1] += update
                     errors += 1
             self.errors_.append(errors)
+            if epoch_callback is not None:
+                try:
+                    epoch_callback(epoch_idx, self)
+                except Exception:
+                    # Keep training even if the callback fails
+                    pass
         return self
 
     def decision_function(self, X: np.ndarray) -> np.ndarray:
